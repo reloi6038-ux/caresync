@@ -1,0 +1,13 @@
+{
+  "name": "caresync",
+  "version": "1.0.0",
+  "description": "CareSync — Premium clinic management platform",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
