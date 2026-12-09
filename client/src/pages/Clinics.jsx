@@ -4,6 +4,7 @@ import api from '../api/axios';
 import { Search, MapPin, Star, Stethoscope } from 'lucide-react';
 import Badge from '../components/ui/Badge';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import { getClinicImage } from '../utils/clinicImages';
 import { motion } from 'framer-motion';
 
 export default function Clinics() {
@@ -27,11 +28,9 @@ export default function Clinics() {
         <div className="max-w-7xl mx-auto px-6">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">Find a Clinic</motion.h1>
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-lg text-slate-600 mb-8 max-w-2xl">Discover trusted healthcare providers in your area.</motion.p>
-
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="relative max-w-xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input type="text" placeholder="Search clinics, cities, or specialties..." value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-4 bg-white rounded-2xl border border-slate-200 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-soft" />
+            <input type="text" placeholder="Search clinics, cities, or specialties..." value={search} onChange={e => setSearch(e.target.value)} className="w-full pl-12 pr-4 py-4 bg-white rounded-2xl border border-slate-200 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-soft" />
           </motion.div>
         </div>
       </section>
@@ -53,9 +52,10 @@ export default function Clinics() {
               {filtered.map((c, i) => (
                 <ScrollReveal key={c._id} delay={i * 0.05}>
                   <Link to={`/clinics/${c._id}`} className="block bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-large hover:-translate-y-1 transition-all group">
-                    <div className="h-36 bg-gradient-to-br from-brand-50 via-brand-100 to-cyan-50 p-6 flex items-start justify-between">
-                      <div className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center font-extrabold text-2xl text-brand-600">{c.name.charAt(0)}</div>
-                      <div className="flex items-center gap-1 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm font-bold text-slate-700">
+                    <div className="h-44 relative overflow-hidden">
+                      <img src={getClinicImage(c)} alt={c.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                      <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-lg text-sm font-bold text-slate-700 shadow-sm">
                         <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {c.rating.toFixed(1)}
                       </div>
                     </div>

@@ -8,6 +8,7 @@ export default function Button({
 
   const variants = {
     primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm hover:shadow-md active:scale-[0.98]',
+    white: 'bg-white text-brand-700 hover:bg-brand-50 shadow-sm hover:shadow-md active:scale-[0.98]',
     secondary: 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm',
     ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 shadow-sm',
