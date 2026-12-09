@@ -27,9 +27,13 @@ app.use(morgan('dev'));
 const authRoutes = require('./routes/authRoutes');
 const clinicRoutes = require('./routes/clinicRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 app.use('/api/auth', authRoutes);
 app.use('/api/clinics', clinicRoutes);
 app.use('/api/doctors', doctorRoutes);
+app.use('/api/appointments', appointmentRoutes);
+app.use('/api/admin', adminRoutes);
 
 // ---- Health check ----
 app.get('/api/health', (req, res) => {
@@ -66,6 +70,8 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
+
 
 
 

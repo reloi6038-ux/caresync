@@ -60,3 +60,22 @@ const doctors = [
 
 module.exports = { clinics, doctors };
 
+
+const clinicAdmins = [
+  { fullName: 'Adeola Balogun', email: 'lekki.admin@caresync.test', phone: '+234 810 200 0001', password: 'AdminDemo123!', clinicName: 'Lekki Medical Centre', role: 'clinic_admin' },
+  { fullName: 'Ifeoma Chukwu',  email: 'ikeja.admin@caresync.test', phone: '+234 810 200 0002', password: 'AdminDemo123!', clinicName: 'Ikeja Family Clinic', role: 'clinic_admin' },
+  { fullName: 'Musa Danjuma',   email: 'wuse.admin@caresync.test',  phone: '+234 810 200 0003', password: 'AdminDemo123!', clinicName: 'Wuse Specialist Hospital', role: 'clinic_admin' },
+  { fullName: 'System Admin',   email: 'super@caresync.test',       phone: '+234 810 200 0004', password: 'SuperAdmin123!', clinicName: null, role: 'super_admin' },
+];
+
+const demoPatients = [
+  { fullName: 'Chiamaka Okeke', email: 'demo.patient@caresync.test', phone: '+234 810 300 0001', password: 'PatientDemo123!', dateOfBirth: new Date('1992-04-18') },
+];
+
+const sampleAppointments = [
+  { patientEmail: 'demo.patient@caresync.test', doctorEmail: 'adaeze.nwosu@lekki-medical.test', direction: 'next', approxDays: 2,  timeWAT: '10:00', status: 'confirmed' },
+  { patientEmail: 'demo.patient@caresync.test', doctorEmail: 'adaeze.nwosu@lekki-medical.test', direction: 'prev', approxDays: 5,  timeWAT: '14:00', status: 'completed' },
+  { patientEmail: 'demo.patient@caresync.test', doctorEmail: 'tunde.bakare@lekki-medical.test', direction: 'prev', approxDays: 10, timeWAT: '09:30', status: 'cancelled' },
+];
+
+module.exports = { clinics, doctors, clinicAdmins, demoPatients, sampleAppointments };

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -8,7 +8,8 @@ import Dashboard from './pages/Dashboard';
 import Clinics from './pages/Clinics';
 import ClinicDetails from './pages/ClinicDetails';
 import DoctorDetails from './pages/DoctorDetails';
-import { ShieldCheck, ArrowRight } from 'lucide-react';
+import Checkout from './pages/Checkout';
+import { ArrowRight } from 'lucide-react';
 
 function Home() {
   const { user } = useAuth();
@@ -49,17 +50,15 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              
-              {/* Public Directory */}
               <Route path="/clinics" element={<Clinics />} />
               <Route path="/clinics/:id" element={<ClinicDetails />} />
               <Route path="/doctors/:id" element={<DoctorDetails />} />
-              
-              {/* Protected Routes */}
+              <Route path="/checkout" element={<Checkout />} />
+
               <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
                 <Route path="/dashboard" element={<Dashboard />} />
               </Route>
-              
+
               <Route element={<ProtectedRoute allowedRoles={['clinic_admin', 'super_admin']} />}>
                 <Route path="/admin" element={<div className="p-12 text-center text-2xl">Admin Dashboard Coming Soon</div>} />
               </Route>
