@@ -44,7 +44,7 @@ export default function AdminDoctors() {
   };
 
   const handleToggle = async (id) => {
-    if (!window.confirm('Toggle this doctor\\'s active status?')) return;
+    if (!window.confirm("Toggle this doctor's active status?")) return;
     await api.patch(`/admin/doctors/${id}/toggle`);
     fetchDoctors();
   };
@@ -63,10 +63,10 @@ export default function AdminDoctors() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {doctors.map(d => (
-          <div key={d._id} className={`bg-white p-5 rounded-2xl border shadow-sm ${d.isActive ? 'border-slate-200' : 'border-red-200 bg-red-50/30'}`}>
+          <div key={d._id} className={`bg-white p-5 rounded-2xl border shadow-soft ${d.isActive ? 'border-slate-200' : 'border-red-200 bg-red-50/30'}`}>
             <div className="flex justify-between items-start mb-3">
               <div className="w-12 h-12 bg-brand-50 rounded-full flex items-center justify-center text-brand-600 font-bold">
-                {d.fullName.split(' ')[1]?.charAt(0) || d.fullName.charAt(0)}
+                {d.fullName.split(' ').slice(-1)[0].charAt(0)}
               </div>
               <div className="flex gap-1">
                 <button onClick={() => openEdit(d)} className="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded"><Edit2 className="w-4 h-4" /></button>
@@ -89,7 +89,7 @@ export default function AdminDoctors() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg p-6">
+          <div className="bg-white rounded-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
             <h2 className="text-xl font-bold mb-4">{editing ? 'Edit Doctor' : 'Add Doctor'}</h2>
             <form onSubmit={handleSubmit} className="space-y-3">
               <input required placeholder="Full Name" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="w-full px-4 py-2 border rounded-lg" />
@@ -101,7 +101,7 @@ export default function AdminDoctors() {
                 <input placeholder="Phone" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="px-4 py-2 border rounded-lg" />
               </div>
               <textarea placeholder="Bio (optional)" value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} rows={3} className="w-full px-4 py-2 border rounded-lg" />
-              <input type="number" min="10" max="120" value={form.consultationDurationMinutes} onChange={e => setForm({ ...form, consultationDurationMinutes: Number(e.target.value) })} className="w-full px-4 py-2 border rounded-lg" />
+              <input type="number" min="10" max="120" value={form.consultationDurationMinutes} onChange={e => setForm({ ...form, consultationDurationMinutes: Number(e.target.value) })} className="w-full px-4 py-2 border rounded-lg" placeholder="Consultation Duration (minutes)" />
               <div className="flex gap-2 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="flex-1 bg-slate-100 hover:bg-slate-200 py-2.5 rounded-lg font-semibold">Cancel</button>
                 <button type="submit" className="flex-1 bg-brand-600 hover:bg-brand-500 text-white py-2.5 rounded-lg font-semibold">{editing ? 'Save' : 'Create'}</button>

@@ -5,12 +5,12 @@ const Schedule = require('../models/Schedule');
 const Appointment = require('../models/Appointment');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/apiError');
-const { todayWATDateString, addDaysToDateString } = require('../utils/timeUtils');
+const { todayWATDateString } = require('../utils/timeUtils');
 
-// Super admins see everything; clinic admins are scoped.
+// Super admins see everything; clinic admins are scoped to their clinic.
 const scope = (user) => (user.role === 'super_admin' ? {} : { clinic: user.clinic });
 
-// GET /api/admin/stats
+// @desc  GET /api/admin/stats
 const getStats = asyncHandler(async (req, res) => {
   const base = scope(req.user);
   const now = new Date();
@@ -33,7 +33,7 @@ const getStats = asyncHandler(async (req, res) => {
   });
 });
 
-// GET /api/admin/appointments
+// @desc  GET /api/admin/appointments
 const listAppointments = asyncHandler(async (req, res) => {
   const filter = scope(req.user);
   if (req.query.status) filter.status = req.query.status;
@@ -53,7 +53,7 @@ const listAppointments = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', data: appts });
 });
 
-// PATCH /api/admin/appointments/:id/complete
+// @desc  PATCH /api/admin/appointments/:id/complete
 const completeAppointment = asyncHandler(async (req, res) => {
   const appt = await Appointment.findOneAndUpdate(
     { _id: req.params.id, ...scope(req.user), status: 'confirmed' },
@@ -64,7 +64,7 @@ const completeAppointment = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', data: appt });
 });
 
-// PATCH /api/admin/appointments/:id/cancel
+// @desc  PATCH /api/admin/appointments/:id/cancel
 const cancelAppointment = asyncHandler(async (req, res) => {
   const appt = await Appointment.findOneAndUpdate(
     { _id: req.params.id, ...scope(req.user), status: 'confirmed' },
@@ -75,13 +75,15 @@ const cancelAppointment = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', data: appt });
 });
 
-// GET /api/admin/doctors
+// @desc  GET /api/admin/doctors
 const listDoctors = asyncHandler(async (req, res) => {
-  const doctors = await Doctor.find(scope(req.user)).populate('clinic', 'name city').sort({ fullName: 1 });
+  const doctors = await Doctor.find(scope(req.user))
+    .populate('clinic', 'name city')
+    .sort({ fullName: 1 });
   res.json({ status: 'ok', data: doctors });
 });
 
-// POST /api/admin/doctors
+// @desc  POST /api/admin/doctors
 const createDoctor = asyncHandler(async (req, res) => {
   const { fullName, specialty, email, phone, bio, consultationDurationMinutes, clinicId } = req.body;
   if (!fullName || !specialty) throw new ApiError(400, 'Full name and specialty are required.');
@@ -100,7 +102,7 @@ const createDoctor = asyncHandler(async (req, res) => {
   res.status(201).json({ status: 'ok', data: doctor });
 });
 
-// PATCH /api/admin/doctors/:id
+// @desc  PATCH /api/admin/doctors/:id
 const updateDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findOneAndUpdate(
     { _id: req.params.id, ...scope(req.user) },
@@ -111,7 +113,7 @@ const updateDoctor = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', data: doctor });
 });
 
-// PATCH /api/admin/doctors/:id/toggle
+// @desc  PATCH /api/admin/doctors/:id/toggle
 const toggleDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findOne({ _id: req.params.id, ...scope(req.user) });
   if (!doctor) throw new ApiError(404, 'Doctor not found.');
@@ -120,13 +122,15 @@ const toggleDoctor = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', data: doctor });
 });
 
-// GET /api/admin/doctors/:doctorId/schedules
+// @desc  GET /api/admin/doctors/:doctorId/schedules
 const listSchedules = asyncHandler(async (req, res) => {
-  const schedules = await Schedule.find({ doctor: req.params.doctorId }).sort({ weekday: 1, startTime: 1 });
+  const doctor = await Doctor.findOne({ _id: req.params.doctorId, ...scope(req.user) });
+  if (!doctor) throw new ApiError(404, 'Doctor not found.');
+  const schedules = await Schedule.find({ doctor: doctor._id }).sort({ weekday: 1, startTime: 1 });
   res.json({ status: 'ok', data: schedules });
 });
 
-// POST /api/admin/doctors/:doctorId/schedules
+// @desc  POST /api/admin/doctors/:doctorId/schedules
 const createSchedule = asyncHandler(async (req, res) => {
   const { weekday, startTime, endTime } = req.body;
   if (!weekday || !startTime || !endTime) throw new ApiError(400, 'All fields required.');
@@ -134,7 +138,6 @@ const createSchedule = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findOne({ _id: req.params.doctorId, ...scope(req.user) });
   if (!doctor) throw new ApiError(404, 'Doctor not found.');
 
-  // Check for overlap
   const existing = await Schedule.find({ doctor: doctor._id, weekday, isActive: true }).lean();
   const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   for (const s of existing) {
@@ -147,7 +150,7 @@ const createSchedule = asyncHandler(async (req, res) => {
   res.status(201).json({ status: 'ok', data: schedule });
 });
 
-// DELETE /api/admin/schedules/:id
+// @desc  DELETE /api/admin/schedules/:id
 const deleteSchedule = asyncHandler(async (req, res) => {
   const schedule = await Schedule.findOne({ _id: req.params.id, ...scope(req.user) });
   if (!schedule) throw new ApiError(404, 'Schedule not found.');

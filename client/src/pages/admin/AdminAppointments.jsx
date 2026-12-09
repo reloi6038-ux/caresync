@@ -26,12 +26,12 @@ export default function AdminAppointments() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Appointments</h1>
           <p className="text-slate-500 text-sm mt-1">Manage your clinic's bookings.</p>
         </div>
-        <select value={filter} onChange={e => setFilter(e.target.value)} className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium">
+        <select value={filter} onChange={e => setFilter(e.target.value)} className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white">
           <option value="">All Statuses</option>
           <option value="confirmed">Confirmed</option>
           <option value="completed">Completed</option>
@@ -47,7 +47,7 @@ export default function AdminAppointments() {
           <p className="text-slate-500">No appointments found.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-soft overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500 uppercase text-xs font-bold">
               <tr>

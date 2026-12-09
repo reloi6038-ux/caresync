@@ -3,10 +3,10 @@ import { useAuth } from '../../context/AuthContext';
 import { LayoutDashboard, Calendar, Stethoscope, Clock, LogOut, ShieldCheck } from 'lucide-react';
 
 const navItems = [
-  { to: '/admin',          label: 'Overview',    icon: LayoutDashboard, end: true },
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/appointments', label: 'Appointments', icon: Calendar },
-  { to: '/admin/doctors',  label: 'Doctors',     icon: Stethoscope },
-  { to: '/admin/schedules', label: 'Schedules',  icon: Clock },
+  { to: '/admin/doctors', label: 'Doctors', icon: Stethoscope },
+  { to: '/admin/schedules', label: 'Schedules', icon: Clock },
 ];
 
 export default function AdminLayout() {
@@ -19,11 +19,11 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-73px)]">
-      <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col p-6 sticky top-[73px] h-[calc(100vh-73px)]">
+    <div className="flex min-h-[calc(100vh-64px)]">
+      <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col p-6 sticky top-16 h-[calc(100vh-64px)] shrink-0">
         <div className="flex items-center gap-2 mb-8 text-white">
           <ShieldCheck className="w-6 h-6 text-brand-400" />
-          <div>
+          <div className="min-w-0">
             <div className="font-bold">Admin Panel</div>
             <div className="text-xs text-slate-400 truncate">{user?.fullName}</div>
           </div>
@@ -54,7 +54,7 @@ export default function AdminLayout() {
         </button>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      <main className="flex-1 p-8 overflow-y-auto bg-surface">
         <Outlet />
       </main>
     </div>

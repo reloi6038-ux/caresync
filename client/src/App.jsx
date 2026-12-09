@@ -12,6 +12,11 @@ import Clinics from './pages/Clinics';
 import ClinicDetails from './pages/ClinicDetails';
 import DoctorDetails from './pages/DoctorDetails';
 import Checkout from './pages/Checkout';
+import AdminLayout from './pages/admin/AdminLayout';
+import AdminOverview from './pages/admin/AdminOverview';
+import AdminAppointments from './pages/admin/AdminAppointments';
+import AdminDoctors from './pages/admin/AdminDoctors';
+import AdminSchedules from './pages/admin/AdminSchedules';
 
 export default function App() {
   return (
@@ -35,7 +40,12 @@ export default function App() {
               </Route>
 
               <Route element={<ProtectedRoute allowedRoles={['clinic_admin', 'super_admin']} />}>
-                <Route path="/admin" element={<div className="p-12 text-center text-2xl">Admin Dashboard (Phase 8)</div>} />
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminOverview />} />
+                  <Route path="appointments" element={<AdminAppointments />} />
+                  <Route path="doctors" element={<AdminDoctors />} />
+                  <Route path="schedules" element={<AdminSchedules />} />
+                </Route>
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />

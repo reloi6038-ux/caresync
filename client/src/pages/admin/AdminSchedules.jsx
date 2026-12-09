@@ -45,7 +45,7 @@ export default function AdminSchedules() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Schedules</h1>
           <p className="text-slate-500 text-sm mt-1">Manage weekly availability per doctor.</p>
@@ -57,7 +57,7 @@ export default function AdminSchedules() {
 
       <div className="mb-6">
         <label className="block text-sm font-semibold text-slate-700 mb-2">Select Doctor</label>
-        <select value={selectedDoctor} onChange={e => setSelectedDoctor(e.target.value)} className="px-4 py-2.5 border border-slate-300 rounded-lg w-full max-w-md">
+        <select value={selectedDoctor} onChange={e => setSelectedDoctor(e.target.value)} className="px-4 py-2.5 border border-slate-300 rounded-lg w-full max-w-md bg-white">
           {doctors.map(d => <option key={d._id} value={d._id}>{d.fullName} ({d.specialty})</option>)}
         </select>
       </div>
@@ -68,7 +68,7 @@ export default function AdminSchedules() {
           <p className="text-slate-500">No schedule blocks yet for this doctor.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-soft">
           {DAYS.map(day => {
             const dayBlocks = schedules.filter(s => s.weekday === day);
             if (dayBlocks.length === 0) return null;

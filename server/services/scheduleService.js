@@ -33,7 +33,6 @@ async function getDoctorAvailability(doctorId, startDateStr, daysCount = 7) {
       daySlots = [...daySlots, ...slots];
     });
 
-    // Filter out slots in the past (if querying today)
     const now = new Date().getTime();
     daySlots = daySlots.filter(slot => new Date(slot.startAt).getTime() > now);
 

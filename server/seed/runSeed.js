@@ -31,12 +31,10 @@ async function seed() {
       Schedule.deleteMany({}), Appointment.deleteMany({}),
     ]);
 
-    // 1. Clinics
     const createdClinics = await Clinic.insertMany(clinics);
     const clinicMap = {};
     createdClinics.forEach(c => { clinicMap[c.name] = c._id; });
 
-    // 2. Doctors + Schedules
     const doctorMap = {};
     for (const d of doctors) {
       const { schedules, clinicName, ...doctorData } = d;
@@ -50,7 +48,6 @@ async function seed() {
       }
     }
 
-    // 3. Clinic admins
     for (const a of clinicAdmins) {
       const passwordHash = await bcrypt.hash(a.password, BCRYPT_ROUNDS);
       await User.create({
@@ -60,7 +57,6 @@ async function seed() {
       });
     }
 
-    // 4. Demo patients
     const patientMap = {};
     for (const p of demoPatients) {
       const passwordHash = await bcrypt.hash(p.password, BCRYPT_ROUNDS);
@@ -71,7 +67,6 @@ async function seed() {
       patientMap[p.email] = patient;
     }
 
-    // 5. Sample appointments
     const today = todayWATDateString();
     for (const a of sampleAppointments) {
       const patient = patientMap[a.patientEmail];
@@ -95,11 +90,11 @@ async function seed() {
 
     console.log('✅ Seed complete!');
     console.log('   Demo accounts:');
-    console.log('   • Patient     : demo.patient@caresync.test / PatientDemo123!');
-    console.log('   • Lekki Admin : lekki.admin@caresync.test  / AdminDemo123!');
-    console.log('   • Ikeja Admin : ikeja.admin@caresync.test  / AdminDemo123!');
-    console.log('   • Wuse Admin  : wuse.admin@caresync.test   / AdminDemo123!');
-    console.log('   • Super Admin : super@caresync.test        / SuperAdmin123!');
+    console.log('   • Patient      : demo.patient@caresync.test / PatientDemo123!');
+    console.log('   • Lekki Admin  : lekki.admin@caresync.test  / AdminDemo123!');
+    console.log('   • Ikeja Admin  : ikeja.admin@caresync.test  / AdminDemo123!');
+    console.log('   • Wuse Admin   : wuse.admin@caresync.test   / AdminDemo123!');
+    console.log('   • Super Admin  : super@caresync.test        / SuperAdmin123!');
     process.exit(0);
   } catch (err) {
     console.error('Seed failed:', err);
