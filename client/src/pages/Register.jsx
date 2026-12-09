@@ -4,12 +4,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '../context/AuthContext';
-import { ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import Button from '../components/ui/Button';
+import { ShieldCheck, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const schema = z.object({
   fullName: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid email address'),
-  phone: z.string().min(10, 'Please enter a valid phone number'),
+  email: z.string().email('Enter a valid email'),
+  phone: z.string().min(10, 'Enter a valid phone'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
@@ -17,93 +19,61 @@ export default function Register() {
   const { register: authRegister } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
-
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(schema),
-  });
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(schema) });
 
   const onSubmit = async (data) => {
-    try {
-      setError('');
-      await authRegister(data);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
-    }
+    try { setError(''); await authRegister(data); navigate('/dashboard'); }
+    catch (err) { setError(err.response?.data?.message || 'Registration failed.'); }
   };
 
+  const perks = ['Book appointments in seconds', 'Manage your medical history', 'Get instant confirmations', '24/7 secure access'];
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
-        <div className="text-center mb-8">
-          <ShieldCheck className="w-12 h-12 text-brand-600 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-slate-900">Create an account</h2>
-          <p className="text-slate-500 text-sm mt-1">Join CareSync to book appointments</p>
+    <div className="grid lg:grid-cols-2 min-h-[calc(100vh-64px)]">
+      <div className="flex items-center justify-center p-8 bg-surface order-2">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
+          <Link to="/" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 mb-8 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </Link>
+          <div className="flex items-center gap-2 mb-8">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-display font-extrabold text-2xl text-slate-900">CareSync</span>
+          </div>
+
+          <h1 className="font-display text-3xl font-extrabold text-slate-900 mb-2">Create your account</h1>
+          <p className="text-slate-600 mb-8">Join thousands of patients booking smarter.</p>
+
+          {error && <div className="mb-6 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-lg">{error}</div>}
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+            <div><label className="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label><input {...register('fullName')} placeholder="John Doe" className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500" />{errors.fullName && <p className="text-rose-500 text-xs mt-1">{errors.fullName.message}</p>}</div>
+            <div><label className="block text-sm font-semibold text-slate-700 mb-1.5">Email</label><input type="email" {...register('email')} placeholder="you@example.com" className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500" />{errors.email && <p className="text-rose-500 text-xs mt-1">{errors.email.message}</p>}</div>
+            <div><label className="block text-sm font-semibold text-slate-700 mb-1.5">Phone</label><input type="tel" {...register('phone')} placeholder="+234 800 000 0000" className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500" />{errors.phone && <p className="text-rose-500 text-xs mt-1">{errors.phone.message}</p>}</div>
+            <div><label className="block text-sm font-semibold text-slate-700 mb-1.5">Password</label><input type="password" {...register('password')} placeholder="Minimum 8 characters" className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500" />{errors.password && <p className="text-rose-500 text-xs mt-1">{errors.password.message}</p>}</div>
+            <Button type="submit" loading={isSubmitting} size="lg" className="w-full">Create Account</Button>
+          </form>
+
+          <p className="text-center text-sm text-slate-600 mt-8">
+            Already have an account? <Link to="/login" className="text-brand-600 font-semibold hover:underline">Sign in</Link>
+          </p>
+        </motion.div>
+      </div>
+
+      <div className="hidden lg:flex relative bg-slate-900 overflow-hidden order-1">
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-600/30 via-slate-900 to-purple-900/30" />
+        <div className="absolute bottom-20 right-20 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl" />
+        <div className="relative flex flex-col justify-end p-16 text-white">
+          <h2 className="font-display text-4xl font-extrabold mb-6 leading-tight">Book with confidence.</h2>
+          <ul className="space-y-4">
+            {perks.map(p => (
+              <li key={p} className="flex items-center gap-3 text-lg text-slate-200">
+                <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" /> {p}
+              </li>
+            ))}
+          </ul>
         </div>
-
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
-            <input
-              type="text"
-              {...register('fullName')}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
-              placeholder="John Doe"
-            />
-            {errors.fullName && <p className="text-red-500 text-xs mt-1">{errors.fullName.message}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-            <input
-              type="email"
-              {...register('email')}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
-              placeholder="you@example.com"
-            />
-            {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Phone</label>
-            <input
-              type="tel"
-              {...register('phone')}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
-              placeholder="+234 800 000 0000"
-            />
-            {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-            <input
-              type="password"
-              {...register('password')}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
-              placeholder="Minimum 8 characters"
-            />
-            {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full bg-brand-600 hover:bg-brand-500 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2"
-          >
-            {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Create Account <ArrowRight className="w-4 h-4" /></>}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-slate-500 mt-6">
-          Already have an account? <Link to="/login" className="text-brand-600 font-semibold hover:underline">Sign in</Link>
-        </p>
       </div>
     </div>
   );
