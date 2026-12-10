@@ -10,6 +10,7 @@ router.get('/stats', c.getStats);
 router.get('/appointments', c.listAppointments);
 router.patch('/appointments/:id/complete', c.completeAppointment);
 router.patch('/appointments/:id/cancel', c.cancelAppointment);
+router.patch('/appointments/:id/notes', c.updateNotes);
 
 router.get('/doctors', c.listDoctors);
 router.post('/doctors', c.createDoctor);

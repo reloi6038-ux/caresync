@@ -3,11 +3,8 @@ const Doctor = require('../models/Doctor');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/apiError');
 
-// Generate a random booking reference (e.g., CS-7X9P2A)
 const generateRef = () => 'CS-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
-// @desc    Create a new appointment
-// @route   POST /api/appointments
 const createAppointment = asyncHandler(async (req, res) => {
   const { doctorId, startAt, notes } = req.body;
   if (!doctorId || !startAt) throw new ApiError(400, 'Doctor ID and start time are required.');
@@ -33,7 +30,7 @@ const createAppointment = asyncHandler(async (req, res) => {
 
     await appointment.populate([
       { path: 'doctor', select: 'fullName specialty' },
-      { path: 'clinic', select: 'name address' }
+      { path: 'clinic', select: 'name address' },
     ]);
 
     res.status(201).json({ status: 'ok', data: appointment });
@@ -45,15 +42,22 @@ const createAppointment = asyncHandler(async (req, res) => {
   }
 });
 
-// @desc    Get logged in user appointments
-// @route   GET /api/appointments/my
 const getMyAppointments = asyncHandler(async (req, res) => {
   const appointments = await Appointment.find({ patient: req.user._id })
     .populate('doctor', 'fullName specialty')
     .populate('clinic', 'name address city')
-    .sort({ startAt: -1 }); // Most recent first
-
+    .sort({ startAt: -1 });
   res.json({ status: 'ok', data: appointments });
 });
 
-module.exports = { createAppointment, getMyAppointments };
+const cancelAppointment = asyncHandler(async (req, res) => {
+  const appt = await Appointment.findOneAndUpdate(
+    { _id: req.params.id, patient: req.user._id, status: 'confirmed' },
+    { status: 'cancelled' },
+    { new: true }
+  );
+  if (!appt) throw new ApiError(404, 'Appointment not found or already cancelled.');
+  res.json({ status: 'ok', data: appt });
+});
+
+module.exports = { createAppointment, getMyAppointments, cancelAppointment };

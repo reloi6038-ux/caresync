@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 const { baseSchemaOptions } = require('../utils/schemaOptions');
 
+const adminNotesSchema = new mongoose.Schema({
+  text: { type: String, maxlength: 1000 },
+  authorName: { type: String },
+  updatedAt: { type: Date },
+}, { _id: false });
+
 const appointmentSchema = new mongoose.Schema(
   {
     reference: { type: String, required: true, unique: true },
@@ -15,12 +21,11 @@ const appointmentSchema = new mongoose.Schema(
       default: 'confirmed',
     },
     notes: { type: String, maxlength: 500 },
+    adminNotes: { type: adminNotesSchema, default: () => ({}) },
   },
   baseSchemaOptions('appointments')
 );
 
-// 🔑 THE CRITICAL RACE-CONDITION PROTECTION
-// This ensures two patients cannot book the same doctor at the same time.
 appointmentSchema.index(
   { doctor: 1, startAt: 1 },
   { unique: true, partialFilterExpression: { status: 'confirmed' } }

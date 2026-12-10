@@ -28,10 +28,10 @@ export default function Dashboard() {
   const handleCancel = async (id) => {
     if (!window.confirm('Are you sure you want to cancel this appointment?')) return;
     try {
-      // Note: We will build the PATCH /cancel endpoint in Phase 9
-      alert('Cancellation feature coming in the next update!');
+      await api.patch(`/appointments/${id}/cancel`);
+      fetchAppointments();
     } catch (err) {
-      alert('Failed to cancel appointment.');
+      alert(err.response?.data?.message || 'Failed to cancel appointment.');
     }
   };
 
@@ -108,6 +108,12 @@ export default function Dashboard() {
                     <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {time}</span>
                     <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {appt.clinic.name}</span>
                   </div>
+                  {appt.adminNotes && appt.adminNotes.text && (
+                    <div className="mt-4 bg-brand-50 border-l-4 border-brand-500 rounded-lg p-3">
+                      <p className="text-xs font-bold text-brand-700 mb-1">Note from clinic</p>
+                      <p className="text-sm text-slate-700">{appt.adminNotes.text}</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-col items-end gap-2 w-full md:w-auto">

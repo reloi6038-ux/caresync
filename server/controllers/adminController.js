@@ -158,8 +158,29 @@ const deleteSchedule = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', message: 'Schedule deleted.' });
 });
 
+
+// @desc  PATCH /api/admin/appointments/:id/notes
+const updateNotes = asyncHandler(async (req, res) => {
+  const { text } = req.body || {};
+  if (!text || text.trim().length === 0) throw new ApiError(422, 'Note text is required.');
+  if (text.length > 1000) throw new ApiError(422, 'Note is too long (max 1000 chars).');
+
+  const appt = await Appointment.findOne({ _id: req.params.id, ...scope(req.user) });
+  if (!appt) throw new ApiError(404, 'Appointment not found.');
+
+  appt.adminNotes = {
+    text: text.trim(),
+    authorName: req.user.fullName,
+    updatedAt: new Date(),
+  };
+  await appt.save();
+
+  res.json({ status: 'ok', data: appt });
+});
+
 module.exports = {
   getStats, listAppointments, completeAppointment, cancelAppointment,
   listDoctors, createDoctor, updateDoctor, toggleDoctor,
   listSchedules, createSchedule, deleteSchedule,
+  updateNotes,
 };
