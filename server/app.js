@@ -1,4 +1,4 @@
-// app.js — Express application configuration.
+// app.js — CareSync Backend API
 
 require('dotenv').config();
 const express = require('express');
@@ -8,13 +8,14 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const { getDbInfo } = require('./utils/dbState');
 
-// Load all models so Mongoose registers them before any route needs them.
+// Load all models
 require('./models');
 
 const app = express();
 
 app.disable('x-powered-by');
 
+// Security & Utilities
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -22,43 +23,55 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
-app.use(morgan('dev'));
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
 
-const authRoutes = require('./routes/authRoutes');
-const clinicRoutes = require('./routes/clinicRoutes');
-const doctorRoutes = require('./routes/doctorRoutes');
-const appointmentRoutes = require('./routes/appointmentRoutes');
-const adminRoutes = require('./routes/adminRoutes');
-app.use('/api/auth', authRoutes);
-app.use('/api/clinics', clinicRoutes);
-app.use('/api/doctors', doctorRoutes);
-app.use('/api/appointments', appointmentRoutes);
-app.use('/api/admin', adminRoutes);
+// ---- Root Route (Health Check) ----
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'caresync-api',
+    message: 'CareSync API is running. Access endpoints under /api/*',
+    health: '/api/health',
+  });
+});
 
-// ---- Health check ----
+// ---- API Health Check ----
 app.get('/api/health', (req, res) => {
   const db = getDbInfo();
   res.status(200).json({
     status: db.state === 'connected' ? 'ok' : 'degraded',
     service: 'caresync-api',
     version: '1.0.0',
-    timestamp: new Date().toISOString(),
-    uptimeSeconds: Math.round(process.uptime()),
     database: db,
   });
 });
+
+// ---- API Routes ----
+const authRoutes = require('./routes/authRoutes');
+const clinicRoutes = require('./routes/clinicRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+
+app.use('/api/auth', authRoutes);
+app.use('/api/clinics', clinicRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/appointments', appointmentRoutes);
+app.use('/api/admin', adminRoutes);
 
 // ---- 404 for API ----
 app.use('/api', (req, res) => {
   res.status(404).json({ status: 'error', message: 'API route not found' });
 });
 
-// ---- Generic 404 ----
+// ---- Global 404 ----
 app.use((req, res) => {
   res.status(404).json({ status: 'error', message: 'Route not found' });
 });
 
-// ---- Centralized error handler ----
+// ---- Centralized Error Handler ----
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;
   if (statusCode >= 500) console.error('[error]', err);
@@ -70,8 +83,3 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
-
-
-
-
-
