@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import Button from '../components/ui/Button';
@@ -10,9 +10,9 @@ import { getClinicImage } from '../utils/clinicImages';
 import {
   ArrowRight, Star, Stethoscope, Calendar, Clock, ShieldCheck,
   MapPin, HeartPulse, Baby, Activity, Syringe, Sparkles, CheckCircle2,
-  ChevronDown,
+  ChevronDown, Search, X
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 
 const stats = [
   { value: 500, suffix: '+', label: 'Clinics Onboarded' },
@@ -63,20 +63,71 @@ function FAQItem({ q, a, isOpen, onClick }) {
 
 export default function Home() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [featured, setFeatured] = useState([]);
   const [openFaq, setOpenFaq] = useState(0);
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const heroRef = useRef(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  
+  const springConfig = { damping: 25, stiffness: 150 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [10, -10]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const glowX = useTransform(smoothX, [-0.5, 0.5], [-100, 100]);
+  const glowY = useTransform(smoothY, [-0.5, 0.5], [-100, 100]);
 
   useEffect(() => {
     api.get('/clinics').then(r => setFeatured(r.data.data.slice(0, 3))).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (searchQuery.trim().length < 2) {
+      setSearchResults([]);
+      setIsSearching(false);
+      return;
+    }
+    setIsSearching(true);
+    const timer = setTimeout(() => {
+      api.get(`/clinics?q=${encodeURIComponent(searchQuery)}`)
+        .then(r => { setSearchResults(r.data.data.slice(0, 4)); setIsSearching(false); })
+        .catch(() => setIsSearching(false));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const handleMouseMove = (e) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => { mouseX.set(0); mouseY.set(0); };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/clinics?q=${encodeURIComponent(searchQuery.trim())}`);
+      setShowDropdown(false);
+    }
+  };
+
   return (
     <div className="overflow-hidden">
-      {/* HERO */}
-      <section className="relative bg-slate-50 pt-20 pb-32">
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-brand-50/30 to-slate-50" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-200/20 rounded-full blur-3xl animate-float" />
-        <div className="max-w-7xl mx-auto px-6 relative">
+      <section ref={heroRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className="relative bg-slate-50 pt-20 pb-32 overflow-hidden">
+        <motion.div style={{ x: glowX, y: glowY }} className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-brand-300/30 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white via-brand-50/30 to-slate-50 pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-brand-100 shadow-sm mb-6">
@@ -87,37 +138,61 @@ export default function Home() {
                 Seamless care.<br />
                 <span className="text-gradient">Synchronized.</span>
               </motion.h1>
-              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="text-lg md:text-xl text-slate-700 leading-relaxed mb-10 max-w-xl">
+              <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="text-lg md:text-xl text-slate-700 leading-relaxed mb-8 max-w-xl">
                 Book appointments, manage your health, and connect with trusted clinics across Nigeria.
               </motion.p>
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="flex flex-wrap gap-3 mb-10">
-                <Link to="/clinics"><Button size="lg">Find a Clinic <ArrowRight className="w-5 h-5" /></Button></Link>
-                {!user && <Link to="/register"><Button variant="secondary" size="lg">Create Account</Button></Link>}
+
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="relative max-w-md mb-10 z-50">
+                <form onSubmit={handleSearchSubmit} className="relative flex items-center bg-white rounded-2xl shadow-medium border border-slate-200 p-2 focus-within:ring-2 focus-within:ring-brand-500 transition-all">
+                  <Search className="w-5 h-5 text-slate-400 ml-3" />
+                  <input type="text" placeholder="Search clinic, area, or specialty..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setShowDropdown(true); }} onFocus={() => setShowDropdown(true)} className="flex-1 px-4 py-3 bg-transparent border-none focus:outline-none text-slate-900 placeholder:text-slate-400" />
+                  {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="p-2 text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>}
+                  <Button type="submit" className="hidden sm:flex">Search</Button>
+                </form>
+                {showDropdown && searchQuery.trim().length >= 2 && (
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-50">
+                    {isSearching ? (
+                      <div className="p-4 text-center text-sm text-slate-500">Searching...</div>
+                    ) : searchResults.length > 0 ? (
+                      <ul className="divide-y divide-slate-50">
+                        {searchResults.map(clinic => (
+                          <li key={clinic._id}>
+                            <Link to={`/clinics/${clinic._id}`} className="flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors">
+                              <div className="w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center text-brand-600 font-bold text-xs">{clinic.name.charAt(0)}</div>
+                              <div>
+                                <div className="font-semibold text-slate-900 text-sm">{clinic.name}</div>
+                                <div className="text-xs text-slate-500 flex items-center gap-1"><MapPin className="w-3 h-3"/> {clinic.area}, {clinic.city}</div>
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="p-4 text-center text-sm text-slate-500">No clinics found matching "{searchQuery}"</div>
+                    )}
+                  </div>
+                )}
               </motion.div>
+
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.4 }} className="flex items-center gap-6 text-sm text-slate-700">
                 <div className="flex items-center gap-2">
-                  <div className="flex -space-x-2">
-                    {[0, 1, 2, 3].map(i => (<div key={i} className="w-7 h-7 rounded-full border-2 border-white bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white text-xs font-bold">{String.fromCharCode(65 + i)}</div>))}
-                  </div>
+                  <div className="flex -space-x-2">{[0, 1, 2, 3].map(i => (<div key={i} className="w-7 h-7 rounded-full border-2 border-white bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white text-xs font-bold">{String.fromCharCode(65 + i)}</div>))}</div>
                   <span className="font-medium">Trusted by 50k+ patients</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />)}
-                  <span className="font-bold text-slate-900 ml-1">4.9</span>
-                </div>
+                <div className="flex items-center gap-1">{[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />)}<span className="font-bold text-slate-900 ml-1">4.9</span></div>
               </motion.div>
             </div>
 
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.3 }} className="relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-large aspect-[4/3] group">
-                <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&q=80&w=1000" alt="Doctor consulting a patient" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent" />
-              </div>
-              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.8, duration: 0.5 }} className="absolute -bottom-6 -left-6 bg-white rounded-2xl border border-slate-100 shadow-xl p-5 flex items-center gap-4">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.3 }} className="relative" style={{ perspective: 1000 }}>
+              <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative rounded-3xl overflow-hidden shadow-large aspect-[4/3] group">
+                <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&q=80&w=1000" alt="Doctor consulting a patient" className="w-full h-full object-cover transition-transform duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent pointer-events-none" />
+              </motion.div>
+              <motion.div style={{ x: useTransform(smoothX, [-0.5, 0.5], [-15, 15]), y: useTransform(smoothY, [-0.5, 0.5], [-15, 15]) }} className="absolute -bottom-6 -left-6 bg-white rounded-2xl border border-slate-100 shadow-xl p-5 flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center"><CheckCircle2 className="w-6 h-6 text-emerald-600" /></div>
                 <div><p className="text-xs font-medium text-slate-500 mb-0.5">Average booking time</p><p className="text-xl font-extrabold text-slate-900">47 seconds</p></div>
               </motion.div>
-              <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1, duration: 0.5 }} className="absolute -top-6 -right-6 bg-white rounded-2xl border border-slate-100 shadow-xl p-4 flex items-center gap-3">
+              <motion.div style={{ x: useTransform(smoothX, [-0.5, 0.5], [15, -15]), y: useTransform(smoothY, [-0.5, 0.5], [15, -15]) }} className="absolute -top-6 -right-6 bg-white rounded-2xl border border-slate-100 shadow-xl p-4 flex items-center gap-3">
                 <div className="flex -space-x-1">{[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />)}</div>
                 <div><p className="text-sm font-bold text-slate-900">4.9 Rating</p><p className="text-xs text-slate-500">2,000+ reviews</p></div>
               </motion.div>
@@ -126,7 +201,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* STATS */}
       <section className="bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6 py-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
@@ -140,7 +214,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -154,10 +227,7 @@ export default function Home() {
             {steps.map((s, i) => (
               <ScrollReveal key={s.title} delay={i * 0.15}>
                 <div className="relative bg-white p-8 rounded-2xl border border-slate-200 hover:shadow-medium transition-all h-full">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">{String(i + 1).padStart(2, '0')}</div>
-                    <s.icon className="w-6 h-6 text-brand-600" />
-                  </div>
+                  <div className="flex items-center gap-4 mb-6"><div className="w-12 h-12 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">{String(i + 1).padStart(2, '0')}</div><s.icon className="w-6 h-6 text-brand-600" /></div>
                   <h3 className="font-bold text-xl text-slate-900 mb-2">{s.title}</h3>
                   <p className="text-slate-600 text-sm leading-relaxed">{s.text}</p>
                 </div>
@@ -167,15 +237,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED CLINICS */}
       <section className="py-24 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
             <div className="flex items-end justify-between mb-12">
-              <div>
-                <Badge variant="brand" className="mb-4">Featured</Badge>
-                <h2 className="font-display text-4xl font-extrabold text-slate-900 tracking-tight">Clinics on CareSync</h2>
-              </div>
+              <div><Badge variant="brand" className="mb-4">Featured</Badge><h2 className="font-display text-4xl font-extrabold text-slate-900 tracking-tight">Clinics on CareSync</h2></div>
               <Link to="/clinics" className="hidden md:inline-flex items-center gap-2 text-brand-600 font-semibold hover:text-brand-700 transition-colors">View all <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </ScrollReveal>
@@ -193,9 +259,7 @@ export default function Home() {
                   <div className="p-6">
                     <h3 className="font-bold text-lg text-slate-900 mb-1 group-hover:text-brand-600 transition-colors">{clinic.name}</h3>
                     <p className="flex items-center gap-1 text-sm text-slate-500 mb-4"><MapPin className="w-3.5 h-3.5" /> {clinic.area}, {clinic.city}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {clinic.specialties.slice(0, 2).map(sp => <Badge key={sp} variant="neutral">{sp}</Badge>)}
-                    </div>
+                    <div className="flex flex-wrap gap-1.5">{clinic.specialties.slice(0, 2).map(sp => <Badge key={sp} variant="neutral">{sp}</Badge>)}</div>
                   </div>
                 </Link>
               </ScrollReveal>
@@ -204,14 +268,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SPECIALTIES */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
-            <div className="text-center mb-16">
-              <h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Browse by specialty</h2>
-              <p className="text-lg text-slate-700">Expert care for every stage of life.</p>
-            </div>
+            <div className="text-center mb-16"><h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Browse by specialty</h2><p className="text-lg text-slate-700">Expert care for every stage of life.</p></div>
           </ScrollReveal>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
             {specialties.map(({ icon: Icon, name }, i) => (
@@ -226,14 +286,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
       <section className="py-24 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
-            <div className="text-center mb-16">
-              <Badge variant="brand" className="mb-4">Testimonials</Badge>
-              <h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Loved by patients and clinics</h2>
-            </div>
+            <div className="text-center mb-16"><Badge variant="brand" className="mb-4">Testimonials</Badge><h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Loved by patients and clinics</h2></div>
           </ScrollReveal>
           <div className="grid md:grid-cols-3 gap-6">
             {testimonials.map((t, i) => (
@@ -252,7 +308,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FAQ */}
       <section className="py-24 bg-surface">
         <div className="max-w-3xl mx-auto px-6">
           <ScrollReveal>
@@ -266,7 +321,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="py-24">
         <div className="max-w-6xl mx-auto px-6">
           <ScrollReveal>
