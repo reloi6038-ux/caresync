@@ -49,7 +49,6 @@ const faqs = [
 
 const trendingBadges = ['🔥 Trending', '✨ New', '⭐ Top Rated'];
 
-// Skeleton Component for Loading State
 function ClinicCardSkeleton() {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
@@ -208,7 +207,7 @@ export default function Home() {
 
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.3 }} className="relative" style={{ perspective: 1000 }}>
               <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative rounded-3xl overflow-hidden shadow-large aspect-[4/3] group">
-                <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&q=80&w=600" alt="Doctor consulting a patient" className="w-full h-full object-cover transition-transform duration-700" />
+                <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&q=80&w=600" alt="Doctor consulting a patient" className="w-full h-full object-cover transition-transform duration-700" loading="eager" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent pointer-events-none" />
               </motion.div>
               <motion.div style={{ x: useTransform(smoothX, [-0.5, 0.5], [-15, 15]), y: useTransform(smoothY, [-0.5, 0.5], [-15, 15]) }} className="absolute -bottom-6 -left-6 bg-white rounded-2xl border border-slate-100 shadow-xl p-5 flex items-center gap-4">
@@ -342,7 +341,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== FEATURED CLINICS (Upgraded) ===== */}
+      {/* ===== FEATURED CLINICS ===== */}
       <section className="py-24 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -351,15 +350,9 @@ export default function Home() {
               <Link to="/clinics" className="hidden md:inline-flex items-center gap-2 text-brand-600 font-semibold hover:text-brand-700 transition-colors">View all <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </ScrollReveal>
-          
           <div className="grid md:grid-cols-3 gap-6">
             {isLoading ? (
-              // SKELETON LOADING STATE
-              <>
-                <ClinicCardSkeleton />
-                <ClinicCardSkeleton />
-                <ClinicCardSkeleton />
-              </>
+              <><ClinicCardSkeleton /><ClinicCardSkeleton /><ClinicCardSkeleton /></>
             ) : (
               featured.map((clinic, i) => (
                 <ScrollReveal key={clinic._id} delay={i * 0.1}>
@@ -368,13 +361,9 @@ export default function Home() {
                       <div className="h-44 relative overflow-hidden bg-slate-100">
                         <img src={getClinicImage(clinic)} alt={clinic.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                        
-                        {/* Trending Badge */}
                         <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-slate-700 shadow-sm z-10">
                           {trendingBadges[i % trendingBadges.length]}
                         </div>
-                        
-                        {/* Rating Badge */}
                         <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-lg text-sm font-bold text-slate-700 shadow-sm z-10">
                           <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {clinic.rating.toFixed(1)}
                         </div>
@@ -385,15 +374,9 @@ export default function Home() {
                         <div className="flex flex-wrap gap-1.5">{clinic.specialties.slice(0, 2).map(sp => <Badge key={sp} variant="neutral">{sp}</Badge>)}</div>
                       </div>
                     </Link>
-                    
-                    {/* Hover-to-Reveal Actions */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 translate-y-full group-hover:translate-y-0 transition-transform duration-300 flex gap-2 z-20">
-                      <Button onClick={() => navigate(`/clinics/${clinic._id}`)} variant="secondary" size="sm" className="flex-1 text-xs">
-                        View Doctors
-                      </Button>
-                      <Button onClick={() => navigate(`/clinics/${clinic._id}`)} variant="primary" size="sm" className="flex-1 text-xs">
-                        Book Now
-                      </Button>
+                      <Button onClick={() => navigate(`/clinics/${clinic._id}`)} variant="secondary" size="sm" className="flex-1 text-xs">View Doctors</Button>
+                      <Button onClick={() => navigate(`/clinics/${clinic._id}`)} variant="primary" size="sm" className="flex-1 text-xs">Book Now</Button>
                     </div>
                   </div>
                 </ScrollReveal>
@@ -403,18 +386,34 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SPECIALTIES */}
+      {/* ===== SPECIALTIES (Upgraded) ===== */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
-            <div className="text-center mb-16"><h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Browse by specialty</h2><p className="text-lg text-slate-700">Expert care for every stage of life.</p></div>
+            <div className="text-center mb-16">
+              <Badge variant="brand" className="mb-4">Specialties</Badge>
+              <h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Browse by specialty</h2>
+              <p className="text-lg text-slate-700">Expert care for every stage of life.</p>
+            </div>
           </ScrollReveal>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-w-6xl mx-auto">
             {specialties.map(({ icon: Icon, name }, i) => (
               <ScrollReveal key={name} delay={i * 0.05}>
-                <Link to="/clinics" className="flex items-center gap-3 p-5 bg-white rounded-xl border border-slate-200 hover:border-brand-300 hover:shadow-medium transition-all group">
-                  <div className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center group-hover:bg-brand-600 transition-colors"><Icon className="w-5 h-5 text-brand-600 group-hover:text-white transition-colors" /></div>
-                  <span className="font-semibold text-slate-900 text-sm">{name}</span>
+                <Link
+                  to={`/clinics?specialty=${encodeURIComponent(name)}`}
+                  className="flex flex-col items-center justify-center p-6 bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-medium transition-all duration-300 group relative overflow-hidden h-full"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-brand-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  
+                  <motion.div
+                    whileHover={{ y: -4, scale: 1.1, rotate: [0, -5, 5, 0] }}
+                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                    className="w-14 h-14 rounded-2xl bg-brand-50 flex items-center justify-center mb-4 group-hover:bg-brand-600 transition-colors duration-300 relative z-10 shadow-sm"
+                  >
+                    <Icon className="w-6 h-6 text-brand-600 group-hover:text-white transition-colors duration-300" />
+                  </motion.div>
+                  
+                  <span className="font-semibold text-slate-900 text-sm text-center relative z-10 group-hover:text-brand-700 transition-colors">{name}</span>
                 </Link>
               </ScrollReveal>
             ))}
