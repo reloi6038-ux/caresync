@@ -4,6 +4,8 @@ import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
+import StickyMobileCTA from './components/StickyMobileCTA';
+import BackToTop from './components/BackToTop';
 import ProtectedRoute from './components/ProtectedRoute';
 
 // Lazy loaded components (only downloaded when visited)
@@ -24,7 +26,7 @@ const AdminSchedules = lazy(() => import('./pages/admin/AdminSchedules'));
 // Premium Loading Screen
 function PageLoader() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface">
+    <div className="min-h-[60vh] flex items-center justify-center bg-surface">
       <div className="flex flex-col items-center gap-4">
         <div className="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
         <p className="text-sm font-medium text-slate-500 animate-pulse">Loading CareSync...</p>
@@ -38,7 +40,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ScrollProgress />
-        <div className="min-h-screen bg-surface flex flex-col">
+        <div className="min-h-screen bg-surface flex flex-col pb-20 md:pb-0">
           <Navbar />
           <main className="flex-1">
             <Suspense fallback={<PageLoader />}>
@@ -70,6 +72,8 @@ export default function App() {
           </main>
           <Footer />
         </div>
+        <StickyMobileCTA />
+        <BackToTop />
       </AuthProvider>
     </BrowserRouter>
   );
