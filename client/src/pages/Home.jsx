@@ -10,15 +10,20 @@ import { getClinicImage } from '../utils/clinicImages';
 import {
   ArrowRight, Star, Stethoscope, Calendar, Clock, ShieldCheck,
   MapPin, HeartPulse, Baby, Activity, Syringe, Sparkles, CheckCircle2,
-  ChevronDown, Search, X
+  ChevronDown, Search, X, ActivitySquare, PlusSquare
 } from 'lucide-react';
 import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 
-const stats = [
-  { value: 500, suffix: '+', label: 'Clinics Onboarded' },
-  { value: 2000, suffix: '+', label: 'Verified Doctors' },
-  { value: 50000, suffix: '+', label: 'Appointments Booked' },
-  { value: 98, suffix: '%', label: 'Satisfaction Rate' },
+// Data for the Marquee
+const marqueeItems = [
+  { type: 'stat', value: '500+', label: 'Clinics Onboarded' },
+  { type: 'logo', name: 'Lekki Medical', icon: PlusSquare },
+  { type: 'stat', value: '2,000+', label: 'Verified Doctors' },
+  { type: 'logo', name: 'Ikeja Health', icon: ActivitySquare },
+  { type: 'stat', value: '50,000+', label: 'Appointments Booked' },
+  { type: 'logo', name: 'Wuse Specialist', icon: HeartPulse },
+  { type: 'stat', value: '98%', label: 'Satisfaction Rate' },
+  { type: 'logo', name: 'Bodija Hub', icon: ShieldCheck },
 ];
 
 const steps = [
@@ -123,6 +128,7 @@ export default function Home() {
 
   return (
     <div className="overflow-hidden">
+      {/* ===== HERO SECTION ===== */}
       <section ref={heroRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className="relative bg-slate-50 pt-20 pb-32 overflow-hidden">
         <motion.div style={{ x: glowX, y: glowY }} className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-brand-300/30 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-b from-white via-brand-50/30 to-slate-50 pointer-events-none" />
@@ -201,19 +207,34 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-white border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 py-16">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {stats.map((s, i) => (
-              <ScrollReveal key={s.label} delay={i * 0.1}>
-                <p className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-2"><AnimatedCounter target={s.value} suffix={s.suffix} /></p>
-                <p className="text-sm font-medium text-slate-600">{s.label}</p>
-              </ScrollReveal>
-            ))}
+      {/* ===== INFINITE MARQUEE STATS SECTION ===== */}
+      <section className="bg-white border-y border-slate-200 py-10 overflow-hidden marquee-container">
+        <div className="relative flex overflow-x-hidden">
+          <div className="animate-marquee flex whitespace-nowrap items-center gap-16 px-8">
+            {/* Render the list twice for seamless looping */}
+            {[...marqueeItems, ...marqueeItems].map((item, index) => {
+              if (item.type === 'stat') {
+                return (
+                  <div key={index} className="flex items-baseline gap-3">
+                    <span className="text-4xl font-extrabold text-slate-900 tracking-tight">{item.value}</span>
+                    <span className="text-sm font-medium text-slate-500">{item.label}</span>
+                  </div>
+                );
+              } else {
+                const Icon = item.icon;
+                return (
+                  <div key={index} className="flex items-center gap-2 text-slate-300">
+                    <Icon className="w-6 h-6" />
+                    <span className="text-xl font-bold font-display tracking-tight">{item.name}</span>
+                  </div>
+                );
+              }
+            })}
           </div>
         </div>
       </section>
 
+      {/* HOW IT WORKS */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -237,6 +258,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* FEATURED CLINICS */}
       <section className="py-24 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -268,6 +290,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SPECIALTIES */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -286,6 +309,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* TESTIMONIALS */}
       <section className="py-24 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -308,6 +332,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* FAQ */}
       <section className="py-24 bg-surface">
         <div className="max-w-3xl mx-auto px-6">
           <ScrollReveal>
@@ -321,6 +346,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* CTA */}
       <section className="py-24">
         <div className="max-w-6xl mx-auto px-6">
           <ScrollReveal>
