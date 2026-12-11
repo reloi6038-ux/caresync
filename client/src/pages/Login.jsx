@@ -75,7 +75,7 @@ export default function Login() {
       {/* RIGHT SIDE VISUAL WITH UNSPLASH IMAGE */}
       <div className="hidden lg:flex relative bg-slate-900 overflow-hidden order-1 lg:order-2">
         <img 
-          src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=1200" 
+          src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=600" 
           alt="Medical team" 
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />

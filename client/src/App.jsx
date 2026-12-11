@@ -1,22 +1,37 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
 import ProtectedRoute from './components/ProtectedRoute';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Clinics from './pages/Clinics';
-import ClinicDetails from './pages/ClinicDetails';
-import DoctorDetails from './pages/DoctorDetails';
-import Checkout from './pages/Checkout';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminOverview from './pages/admin/AdminOverview';
-import AdminAppointments from './pages/admin/AdminAppointments';
-import AdminDoctors from './pages/admin/AdminDoctors';
-import AdminSchedules from './pages/admin/AdminSchedules';
+
+// Lazy loaded components (only downloaded when visited)
+const Home = lazy(() => import('./pages/Home'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Clinics = lazy(() => import('./pages/Clinics'));
+const ClinicDetails = lazy(() => import('./pages/ClinicDetails'));
+const DoctorDetails = lazy(() => import('./pages/DoctorDetails'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'));
+const AdminAppointments = lazy(() => import('./pages/admin/AdminAppointments'));
+const AdminDoctors = lazy(() => import('./pages/admin/AdminDoctors'));
+const AdminSchedules = lazy(() => import('./pages/admin/AdminSchedules'));
+
+// Premium Loading Screen
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-surface">
+      <div className="flex flex-col items-center gap-4">
+        <div className="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
+        <p className="text-sm font-medium text-slate-500 animate-pulse">Loading CareSync...</p>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -26,30 +41,32 @@ export default function App() {
         <div className="min-h-screen bg-surface flex flex-col">
           <Navbar />
           <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/clinics" element={<Clinics />} />
-              <Route path="/clinics/:id" element={<ClinicDetails />} />
-              <Route path="/doctors/:id" element={<DoctorDetails />} />
-              <Route path="/checkout" element={<Checkout />} />
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/clinics" element={<Clinics />} />
+                <Route path="/clinics/:id" element={<ClinicDetails />} />
+                <Route path="/doctors/:id" element={<DoctorDetails />} />
+                <Route path="/checkout" element={<Checkout />} />
 
-              <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
-                <Route path="/dashboard" element={<Dashboard />} />
-              </Route>
-
-              <Route element={<ProtectedRoute allowedRoles={['clinic_admin', 'super_admin']} />}>
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminOverview />} />
-                  <Route path="appointments" element={<AdminAppointments />} />
-                  <Route path="doctors" element={<AdminDoctors />} />
-                  <Route path="schedules" element={<AdminSchedules />} />
+                <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
                 </Route>
-              </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                <Route element={<ProtectedRoute allowedRoles={['clinic_admin', 'super_admin']} />}>
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminOverview />} />
+                    <Route path="appointments" element={<AdminAppointments />} />
+                    <Route path="doctors" element={<AdminDoctors />} />
+                    <Route path="schedules" element={<AdminSchedules />} />
+                  </Route>
+                </Route>
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </main>
           <Footer />
         </div>

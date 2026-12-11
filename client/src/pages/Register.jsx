@@ -64,7 +64,7 @@ export default function Register() {
       {/* RIGHT SIDE VISUAL WITH UNSPLASH IMAGE */}
       <div className="hidden lg:flex relative bg-slate-900 overflow-hidden order-1">
         <img 
-          src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1200" 
+          src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=600" 
           alt="Doctor with patient" 
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />

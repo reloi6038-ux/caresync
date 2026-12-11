@@ -208,7 +208,7 @@ export default function Home() {
 
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.3 }} className="relative" style={{ perspective: 1000 }}>
               <motion.div style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} className="relative rounded-3xl overflow-hidden shadow-large aspect-[4/3] group">
-                <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&q=80&w=1000" alt="Doctor consulting a patient" className="w-full h-full object-cover transition-transform duration-700" />
+                <img src="https://images.unsplash.com/photo-1638202993928-7267aad84c31?auto=format&fit=crop&q=80&w=600" alt="Doctor consulting a patient" className="w-full h-full object-cover transition-transform duration-700" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent pointer-events-none" />
               </motion.div>
               <motion.div style={{ x: useTransform(smoothX, [-0.5, 0.5], [-15, 15]), y: useTransform(smoothY, [-0.5, 0.5], [-15, 15]) }} className="absolute -bottom-6 -left-6 bg-white rounded-2xl border border-slate-100 shadow-xl p-5 flex items-center gap-4">
