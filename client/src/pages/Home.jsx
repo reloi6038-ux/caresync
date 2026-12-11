@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 
-// Data for the Marquee
 const marqueeItems = [
   { type: 'stat', value: '500+', label: 'Clinics Onboarded' },
   { type: 'logo', name: 'Lekki Medical', icon: PlusSquare },
@@ -48,6 +47,25 @@ const faqs = [
   { q: 'How does CareSync prevent double-booking?', a: 'A database-level unique constraint ensures two patients cannot book the same slot.' },
 ];
 
+const trendingBadges = ['🔥 Trending', '✨ New', '⭐ Top Rated'];
+
+// Skeleton Component for Loading State
+function ClinicCardSkeleton() {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
+      <div className="h-44 bg-slate-200" />
+      <div className="p-6 space-y-3">
+        <div className="h-5 bg-slate-200 rounded w-3/4" />
+        <div className="h-4 bg-slate-200 rounded w-1/2" />
+        <div className="flex gap-2 pt-2">
+          <div className="h-6 bg-slate-200 rounded-full w-16" />
+          <div className="h-6 bg-slate-200 rounded-full w-16" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FAQItem({ q, a, isOpen, onClick }) {
   return (
     <div className="border border-slate-200 rounded-xl bg-white overflow-hidden transition-shadow hover:shadow-sm">
@@ -64,6 +82,7 @@ export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [featured, setFeatured] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [openFaq, setOpenFaq] = useState(0);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -85,7 +104,11 @@ export default function Home() {
   const glowY = useTransform(smoothY, [-0.5, 0.5], [-100, 100]);
 
   useEffect(() => {
-    api.get('/clinics').then(r => setFeatured(r.data.data.slice(0, 3))).catch(() => {});
+    setIsLoading(true);
+    api.get('/clinics')
+      .then(r => setFeatured(r.data.data.slice(0, 3)))
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
   }, []);
 
   useEffect(() => {
@@ -239,7 +262,6 @@ export default function Home() {
           </ScrollReveal>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {/* Step 1 - Large */}
             <ScrollReveal delay={0.1} className="md:col-span-2">
               <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full relative overflow-hidden group">
                 <div className="relative z-10 md:w-1/2">
@@ -268,7 +290,6 @@ export default function Home() {
               </div>
             </ScrollReveal>
 
-            {/* Step 2 - Tall */}
             <ScrollReveal delay={0.2} className="md:row-span-2">
               <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full flex flex-col relative overflow-hidden group">
                 <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg mb-6 shadow-sm">02</div>
@@ -293,7 +314,6 @@ export default function Home() {
               </div>
             </ScrollReveal>
 
-            {/* Step 3 - Wide */}
             <ScrollReveal delay={0.3} className="md:col-span-2">
               <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full relative overflow-hidden group">
                 <div className="relative z-10 md:w-1/2">
@@ -322,7 +342,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED CLINICS */}
+      {/* ===== FEATURED CLINICS (Upgraded) ===== */}
       <section className="py-24 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -331,25 +351,54 @@ export default function Home() {
               <Link to="/clinics" className="hidden md:inline-flex items-center gap-2 text-brand-600 font-semibold hover:text-brand-700 transition-colors">View all <ArrowRight className="w-4 h-4" /></Link>
             </div>
           </ScrollReveal>
+          
           <div className="grid md:grid-cols-3 gap-6">
-            {featured.length === 0 ? (
-              <div className="col-span-3 text-center text-slate-500 py-8">Loading clinics...</div>
-            ) : featured.map((clinic, i) => (
-              <ScrollReveal key={clinic._id} delay={i * 0.1}>
-                <Link to={"/clinics/" + clinic._id} className="block bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-large hover:-translate-y-1 transition-all duration-300 group">
-                  <div className="h-44 relative overflow-hidden">
-                    <img src={getClinicImage(clinic)} alt={clinic.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-lg text-sm font-bold text-slate-700 shadow-sm"><Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {clinic.rating.toFixed(1)}</div>
+            {isLoading ? (
+              // SKELETON LOADING STATE
+              <>
+                <ClinicCardSkeleton />
+                <ClinicCardSkeleton />
+                <ClinicCardSkeleton />
+              </>
+            ) : (
+              featured.map((clinic, i) => (
+                <ScrollReveal key={clinic._id} delay={i * 0.1}>
+                  <div className="relative bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-large transition-all duration-300 group">
+                    <Link to={"/clinics/" + clinic._id} className="block">
+                      <div className="h-44 relative overflow-hidden bg-slate-100">
+                        <img src={getClinicImage(clinic)} alt={clinic.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                        
+                        {/* Trending Badge */}
+                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider text-slate-700 shadow-sm z-10">
+                          {trendingBadges[i % trendingBadges.length]}
+                        </div>
+                        
+                        {/* Rating Badge */}
+                        <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-lg text-sm font-bold text-slate-700 shadow-sm z-10">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {clinic.rating.toFixed(1)}
+                        </div>
+                      </div>
+                      <div className="p-6 pb-20">
+                        <h3 className="font-bold text-lg text-slate-900 mb-1 group-hover:text-brand-600 transition-colors">{clinic.name}</h3>
+                        <p className="flex items-center gap-1 text-sm text-slate-500 mb-4"><MapPin className="w-3.5 h-3.5" /> {clinic.area}, {clinic.city}</p>
+                        <div className="flex flex-wrap gap-1.5">{clinic.specialties.slice(0, 2).map(sp => <Badge key={sp} variant="neutral">{sp}</Badge>)}</div>
+                      </div>
+                    </Link>
+                    
+                    {/* Hover-to-Reveal Actions */}
+                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 translate-y-full group-hover:translate-y-0 transition-transform duration-300 flex gap-2 z-20">
+                      <Button onClick={() => navigate(`/clinics/${clinic._id}`)} variant="secondary" size="sm" className="flex-1 text-xs">
+                        View Doctors
+                      </Button>
+                      <Button onClick={() => navigate(`/clinics/${clinic._id}`)} variant="primary" size="sm" className="flex-1 text-xs">
+                        Book Now
+                      </Button>
+                    </div>
                   </div>
-                  <div className="p-6">
-                    <h3 className="font-bold text-lg text-slate-900 mb-1 group-hover:text-brand-600 transition-colors">{clinic.name}</h3>
-                    <p className="flex items-center gap-1 text-sm text-slate-500 mb-4"><MapPin className="w-3.5 h-3.5" /> {clinic.area}, {clinic.city}</p>
-                    <div className="flex flex-wrap gap-1.5">{clinic.specialties.slice(0, 2).map(sp => <Badge key={sp} variant="neutral">{sp}</Badge>)}</div>
-                  </div>
-                </Link>
-              </ScrollReveal>
-            ))}
+                </ScrollReveal>
+              ))
+            )}
           </div>
         </div>
       </section>
