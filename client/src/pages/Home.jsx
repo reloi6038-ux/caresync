@@ -35,9 +35,10 @@ const specialties = [
 ];
 
 const testimonials = [
-  { name: 'Adaeze O.', role: 'Patient · Lagos', quote: 'Booked an appointment with a pediatrician in under two minutes.', stars: 5 },
-  { name: 'Tunde I.', role: 'Patient · Abuja', quote: 'Rescheduling used to be a phone call. Now it is three taps.', stars: 5 },
-  { name: 'Ngozi B.', role: 'Clinic Admin · Port Harcourt', quote: 'As a clinic admin, I see exactly who is coming in today.', stars: 5 },
+  { name: 'Adaeze O.', role: 'Patient · Lagos', quote: 'Booked an appointment with a pediatrician in under two minutes. No more calling three clinics to compare availability.', stars: 5 },
+  { name: 'Tunde I.', role: 'Patient · Abuja', quote: 'Rescheduling used to be a phone call I would forget. Now it is three taps from my dashboard, and the new reference is instant.', stars: 5 },
+  { name: 'Ngozi B.', role: 'Clinic Admin · Port Harcourt', quote: 'As a clinic admin, I see exactly who is coming in today and can mark visits complete in one click. Clean and predictable.', stars: 5 },
+  { name: 'Ibrahim M.', role: 'Patient · Kano', quote: 'The interface is incredibly fast. It works perfectly on my phone even when my network is slow.', stars: 5 },
 ];
 
 const faqs = [
@@ -386,7 +387,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== SPECIALTIES (Upgraded) ===== */}
+      {/* ===== SPECIALTIES ===== */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -404,7 +405,6 @@ export default function Home() {
                   className="flex flex-col items-center justify-center p-6 bg-white rounded-2xl border border-slate-200 hover:border-brand-300 hover:shadow-medium transition-all duration-300 group relative overflow-hidden h-full"
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-brand-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  
                   <motion.div
                     whileHover={{ y: -4, scale: 1.1, rotate: [0, -5, 5, 0] }}
                     transition={{ type: "spring", stiffness: 300, damping: 15 }}
@@ -412,7 +412,6 @@ export default function Home() {
                   >
                     <Icon className="w-6 h-6 text-brand-600 group-hover:text-white transition-colors duration-300" />
                   </motion.div>
-                  
                   <span className="font-semibold text-slate-900 text-sm text-center relative z-10 group-hover:text-brand-700 transition-colors">{name}</span>
                 </Link>
               </ScrollReveal>
@@ -421,30 +420,40 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="py-24 bg-white border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-6">
+      {/* ===== TESTIMONIALS (Marquee) ===== */}
+      <section className="py-24 bg-white border-y border-slate-200 overflow-hidden marquee-container">
+        <div className="max-w-7xl mx-auto px-6 mb-16">
           <ScrollReveal>
-            <div className="text-center mb-16"><Badge variant="brand" className="mb-4">Testimonials</Badge><h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Loved by patients and clinics</h2></div>
+            <div className="text-center">
+              <Badge variant="brand" className="mb-4">Testimonials</Badge>
+              <h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Loved by patients and clinics</h2>
+            </div>
           </ScrollReveal>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <ScrollReveal key={t.name} delay={i * 0.1}>
-                <div className="bg-gradient-to-br from-slate-50 to-white p-8 rounded-2xl border border-slate-200 h-full flex flex-col">
-                  <div className="flex gap-0.5 mb-4">{[...Array(t.stars)].map((_, j) => <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />)}</div>
-                  <p className="text-slate-700 leading-relaxed flex-1 mb-6">"{t.quote}"</p>
-                  <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm">{t.name.charAt(0)}</div>
-                    <div><p className="font-semibold text-slate-900 text-sm">{t.name}</p><p className="text-xs text-slate-500">{t.role}</p></div>
+        </div>
+        
+        <div className="relative flex overflow-x-hidden">
+          {/* The marquee content is duplicated to create a seamless loop */}
+          <div className="animate-marquee flex whitespace-nowrap gap-6 px-4" style={{ animationDuration: '40s' }}>
+            {[...testimonials, ...testimonials].map((t, i) => (
+              <div key={i} className="w-[320px] md:w-[400px] shrink-0 bg-gradient-to-br from-slate-50 to-white p-8 rounded-2xl border border-slate-200 flex flex-col whitespace-normal hover:shadow-md transition-shadow cursor-default">
+                <div className="flex gap-0.5 mb-4">
+                  {[...Array(t.stars)].map((_, j) => <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />)}
+                </div>
+                <p className="text-slate-700 leading-relaxed flex-1 mb-6 text-sm md:text-base">"{t.quote}"</p>
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-100 mt-auto">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm shrink-0">{t.name.charAt(0)}</div>
+                  <div>
+                    <p className="font-semibold text-slate-900 text-sm">{t.name}</p>
+                    <p className="text-xs text-slate-500">{t.role}</p>
                   </div>
                 </div>
-              </ScrollReveal>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* ===== FAQ ===== */}
       <section className="py-24 bg-surface">
         <div className="max-w-3xl mx-auto px-6">
           <ScrollReveal>
@@ -458,7 +467,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* ===== CTA ===== */}
       <section className="py-24">
         <div className="max-w-6xl mx-auto px-6">
           <ScrollReveal>
