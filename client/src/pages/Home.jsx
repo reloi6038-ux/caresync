@@ -26,12 +26,6 @@ const marqueeItems = [
   { type: 'logo', name: 'Bodija Hub', icon: ShieldCheck },
 ];
 
-const steps = [
-  { icon: MapPin, title: 'Find a clinic', text: 'Browse trusted clinics in your city or filter by specialty.' },
-  { icon: Stethoscope, title: 'Pick a doctor', text: 'View verified doctor profiles and real patient reviews.' },
-  { icon: Calendar, title: 'Book a slot', text: 'Choose a time that works and get instant confirmation.' },
-];
-
 const specialties = [
   { icon: Stethoscope, name: 'General Practice' },
   { icon: Baby, name: 'Pediatrics' },
@@ -211,7 +205,6 @@ export default function Home() {
       <section className="bg-white border-y border-slate-200 py-10 overflow-hidden marquee-container">
         <div className="relative flex overflow-x-hidden">
           <div className="animate-marquee flex whitespace-nowrap items-center gap-16 px-8">
-            {/* Render the list twice for seamless looping */}
             {[...marqueeItems, ...marqueeItems].map((item, index) => {
               if (item.type === 'stat') {
                 return (
@@ -234,7 +227,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
+      {/* ===== HOW IT WORKS (Bento Box) ===== */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
@@ -244,16 +237,87 @@ export default function Home() {
               <p className="text-lg text-slate-700 max-w-2xl mx-auto">From search to confirmed appointment, CareSync makes booking effortless.</p>
             </div>
           </ScrollReveal>
-          <div className="grid md:grid-cols-3 gap-8">
-            {steps.map((s, i) => (
-              <ScrollReveal key={s.title} delay={i * 0.15}>
-                <div className="relative bg-white p-8 rounded-2xl border border-slate-200 hover:shadow-medium transition-all h-full">
-                  <div className="flex items-center gap-4 mb-6"><div className="w-12 h-12 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">{String(i + 1).padStart(2, '0')}</div><s.icon className="w-6 h-6 text-brand-600" /></div>
-                  <h3 className="font-bold text-xl text-slate-900 mb-2">{s.title}</h3>
-                  <p className="text-slate-600 text-sm leading-relaxed">{s.text}</p>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Step 1 - Large */}
+            <ScrollReveal delay={0.1} className="md:col-span-2">
+              <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full relative overflow-hidden group">
+                <div className="relative z-10 md:w-1/2">
+                  <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg mb-6 shadow-sm">01</div>
+                  <h3 className="font-bold text-2xl text-slate-900 mb-3">Find a clinic</h3>
+                  <p className="text-slate-600 leading-relaxed">Browse trusted clinics in your city or filter by specialty. Compare ratings and find the right care for you.</p>
                 </div>
-              </ScrollReveal>
-            ))}
+                <div className="absolute right-0 bottom-0 top-0 w-1/2 hidden md:flex items-center justify-center p-8">
+                  <div className="w-full bg-slate-50 rounded-2xl border border-slate-200 p-4 shadow-sm transform translate-x-8 translate-y-8 group-hover:translate-x-4 group-hover:translate-y-4 transition-transform duration-500">
+                    <div className="flex items-center gap-2 bg-white rounded-lg p-2 border border-slate-200 mb-2">
+                      <Search className="w-4 h-4 text-slate-400" />
+                      <div className="h-2 w-24 bg-slate-200 rounded-full" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-100 shadow-sm">
+                        <div className="w-6 h-6 rounded bg-brand-100 text-brand-600 flex items-center justify-center text-[10px] font-bold">L</div>
+                        <div className="h-2 w-20 bg-slate-200 rounded-full" />
+                      </div>
+                      <div className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-100 shadow-sm">
+                        <div className="w-6 h-6 rounded bg-brand-100 text-brand-600 flex items-center justify-center text-[10px] font-bold">I</div>
+                        <div className="h-2 w-16 bg-slate-200 rounded-full" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* Step 2 - Tall */}
+            <ScrollReveal delay={0.2} className="md:row-span-2">
+              <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full flex flex-col relative overflow-hidden group">
+                <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg mb-6 shadow-sm">02</div>
+                <h3 className="font-bold text-2xl text-slate-900 mb-3">Pick a doctor</h3>
+                <p className="text-slate-600 leading-relaxed mb-8">View verified doctor profiles and real patient reviews.</p>
+                <div className="mt-auto bg-slate-50 rounded-2xl border border-slate-200 p-4 group-hover:-translate-y-2 transition-transform duration-500">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-lg">A</div>
+                    <div>
+                      <div className="flex items-center gap-1">
+                        <span className="font-bold text-sm text-slate-900">Dr. Adaeze</span>
+                        <CheckCircle2 className="w-4 h-4 text-brand-500" />
+                      </div>
+                      <span className="text-xs text-brand-600 font-medium">General Practice</span>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-2 w-full bg-slate-200 rounded-full" />
+                    <div className="h-2 w-2/3 bg-slate-200 rounded-full" />
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* Step 3 - Wide */}
+            <ScrollReveal delay={0.3} className="md:col-span-2">
+              <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full relative overflow-hidden group">
+                <div className="relative z-10 md:w-1/2">
+                  <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg mb-6 shadow-sm">03</div>
+                  <h3 className="font-bold text-2xl text-slate-900 mb-3">Book a slot</h3>
+                  <p className="text-slate-600 leading-relaxed">Choose a time that works and get instant confirmation.</p>
+                </div>
+                <div className="absolute right-0 bottom-0 top-0 w-1/2 hidden md:flex items-center justify-center p-8">
+                  <div className="w-full bg-slate-50 rounded-2xl border border-slate-200 p-4 shadow-sm transform translate-x-8 translate-y-8 group-hover:translate-x-4 group-hover:translate-y-4 transition-transform duration-500">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="bg-white border border-slate-200 rounded-lg p-2 text-center shadow-sm">
+                        <div className="h-2 w-8 bg-slate-200 rounded-full mx-auto" />
+                      </div>
+                      <div className="bg-brand-600 border border-brand-600 rounded-lg p-2 text-center shadow-sm">
+                        <div className="h-2 w-8 bg-white/50 rounded-full mx-auto" />
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg p-2 text-center shadow-sm">
+                        <div className="h-2 w-8 bg-slate-200 rounded-full mx-auto" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
