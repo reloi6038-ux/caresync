@@ -146,9 +146,9 @@ export default function Home() {
   return (
     <div className="overflow-hidden">
       {/* ===== HERO SECTION ===== */}
-      <section ref={heroRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className="relative bg-slate-50 pt-20 pb-32 overflow-hidden">
+      <section ref={heroRef} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className="relative bg-slate-50 dark:bg-slate-950 pt-20 pb-32 overflow-hidden">
         <motion.div style={{ x: glowX, y: glowY }} className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-brand-300/30 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-brand-50/30 to-slate-50 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white dark:from-slate-950 via-brand-50/30 dark:via-brand-950/20 to-slate-50 dark:to-slate-950 pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -225,7 +225,7 @@ export default function Home() {
       </section>
 
       {/* ===== INFINITE MARQUEE STATS SECTION ===== */}
-      <section className="bg-white border-y border-slate-200 py-10 overflow-hidden marquee-container">
+      <section className="bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 py-10 overflow-hidden marquee-container">
         <div className="relative flex overflow-x-hidden">
           <div className="animate-marquee flex whitespace-nowrap items-center gap-16 px-8">
             {[...marqueeItems, ...marqueeItems].map((item, index) => {
@@ -251,7 +251,7 @@ export default function Home() {
       </section>
 
       {/* ===== HOW IT WORKS (Bento Box) ===== */}
-      <section className="py-24 bg-surface">
+      <section className="py-24 bg-surface dark:bg-slate-950">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
             <div className="text-center mb-16">
@@ -263,7 +263,7 @@ export default function Home() {
 
           <div className="grid md:grid-cols-3 gap-6">
             <ScrollReveal delay={0.1} className="md:col-span-2">
-              <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full relative overflow-hidden group">
+              <div className="bg-white dark:bg-slate-900 p-8 md:p-12 rounded-3xl border border-slate-200 dark:border-slate-800 hover:shadow-medium transition-all h-full relative overflow-hidden group">
                 <div className="relative z-10 md:w-1/2">
                   <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg mb-6 shadow-sm">01</div>
                   <h3 className="font-bold text-2xl text-slate-900 mb-3">Find a clinic</h3>
@@ -315,7 +315,7 @@ export default function Home() {
             </ScrollReveal>
 
             <ScrollReveal delay={0.3} className="md:col-span-2">
-              <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 hover:shadow-medium transition-all h-full relative overflow-hidden group">
+              <div className="bg-white dark:bg-slate-900 p-8 md:p-12 rounded-3xl border border-slate-200 dark:border-slate-800 hover:shadow-medium transition-all h-full relative overflow-hidden group">
                 <div className="relative z-10 md:w-1/2">
                   <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg mb-6 shadow-sm">03</div>
                   <h3 className="font-bold text-2xl text-slate-900 mb-3">Book a slot</h3>
@@ -343,7 +343,7 @@ export default function Home() {
       </section>
 
       {/* ===== FEATURED CLINICS ===== */}
-      <section className="py-24 bg-white border-y border-slate-200">
+      <section className="py-24 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
             <div className="flex items-end justify-between mb-12">
@@ -357,7 +357,7 @@ export default function Home() {
             ) : (
               featured.map((clinic, i) => (
                 <ScrollReveal key={clinic._id} delay={i * 0.1}>
-                  <div className="relative bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-large transition-all duration-300 group">
+                  <div className="relative bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-large transition-all duration-300 group">
                     <Link to={"/clinics/" + clinic._id} className="block">
                       <div className="h-44 relative overflow-hidden bg-slate-100">
                         <img src={getClinicImage(clinic)} alt={clinic.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
@@ -388,7 +388,7 @@ export default function Home() {
       </section>
 
       {/* ===== SPECIALTIES ===== */}
-      <section className="py-24 bg-surface">
+      <section className="py-24 bg-surface dark:bg-slate-950">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
             <div className="text-center mb-16">
@@ -421,7 +421,7 @@ export default function Home() {
       </section>
 
       {/* ===== TESTIMONIALS (Marquee) ===== */}
-      <section className="py-24 bg-white border-y border-slate-200 overflow-hidden marquee-container">
+      <section className="py-24 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 overflow-hidden marquee-container">
         <div className="max-w-7xl mx-auto px-6 mb-16">
           <ScrollReveal>
             <div className="text-center">
@@ -435,7 +435,7 @@ export default function Home() {
           {/* The marquee content is duplicated to create a seamless loop */}
           <div className="animate-marquee flex whitespace-nowrap gap-6 px-4" style={{ animationDuration: '40s' }}>
             {[...testimonials, ...testimonials].map((t, i) => (
-              <div key={i} className="w-[320px] md:w-[400px] shrink-0 bg-gradient-to-br from-slate-50 to-white p-8 rounded-2xl border border-slate-200 flex flex-col whitespace-normal hover:shadow-md transition-shadow cursor-default">
+              <div key={i} className="w-[320px] md:w-[400px] shrink-0 bg-gradient-to-br from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col whitespace-normal hover:shadow-md transition-shadow cursor-default">
                 <div className="flex gap-0.5 mb-4">
                   {[...Array(t.stars)].map((_, j) => <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />)}
                 </div>
@@ -454,7 +454,7 @@ export default function Home() {
       </section>
 
       {/* ===== FAQ ===== */}
-      <section className="py-24 bg-surface">
+      <section className="py-24 bg-surface dark:bg-slate-950">
         <div className="max-w-3xl mx-auto px-6">
           <ScrollReveal>
             <div className="text-center mb-12"><h2 className="font-display text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Frequently asked</h2></div>

@@ -5,15 +5,33 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-surface: #f8fafc;
+    --color-ink-900: #0f172a;
+    --color-ink-700: #334155;
+    --color-ink-500: #64748b;
+    --color-ink-300: #cbd5e1;
+  }
+
+  .dark {
+    --color-surface: #020617;
+    --color-ink-900: #f8fafc;
+    --color-ink-700: #cbd5e1;
+    --color-ink-500: #94a3b8;
+    --color-ink-300: #475569;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  
   body {
-    @apply bg-surface text-slate-900;
+    @apply bg-surface text-ink-900 transition-colors duration-300;
     font-family: 'Inter', system-ui, sans-serif;
   }
+  
   ::selection { background-color: #2563eb; color: white; }
 }
 
@@ -29,6 +47,11 @@
     backdrop-filter: saturate(180%) blur(16px);
     -webkit-backdrop-filter: saturate(180%) blur(16px);
   }
+  
+  .dark .glass {
+    background: rgba(2, 6, 23, 0.7);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
 
   .mesh-bg {
     background:
@@ -36,21 +59,104 @@
       radial-gradient(800px 480px at -6% 105%, rgba(6, 182, 212, 0.08) 0%, transparent 55%),
       radial-gradient(600px 400px at 50% 50%, rgba(139, 92, 246, 0.04) 0%, transparent 60%);
   }
-
-  .grid-pattern {
-    background-image:
-      linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent);
-    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent);
+  
+  .dark .mesh-bg {
+    background:
+      radial-gradient(1000px 550px at 92% -8%, rgba(37, 99, 235, 0.15) 0%, transparent 55%),
+      radial-gradient(800px 480px at -6% 105%, rgba(6, 182, 212, 0.1) 0%, transparent 55%),
+      radial-gradient(600px 400px at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 60%);
   }
 
-  .scrollbar-hide::-webkit-scrollbar { display: none; }
-  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  *:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee { animation: marquee 30s linear infinite; }
+  .marquee-container:hover .animate-marquee { animation-play-state: paused; }
 }
 
-/* Reduced motion */
+/* =========================================================
+   DARK MODE GLOBAL OVERRIDES
+   These rules make every existing page readable in dark mode
+   without editing individual React files.
+   ========================================================= */
+
+/* ---- TEXT COLORS ---- */
+.dark .text-slate-900 { color: #f8fafc !important; }
+.dark .text-slate-800 { color: #f1f5f9 !important; }
+.dark .text-slate-700 { color: #e2e8f0 !important; }
+.dark .text-slate-600 { color: #cbd5e1 !important; }
+.dark .text-slate-500 { color: #94a3b8 !important; }
+.dark .text-slate-400 { color: #64748b !important; }
+
+/* ---- BACKGROUND COLORS ---- */
+.dark .bg-white { background-color: #0f172a !important; }
+.dark .bg-slate-50 { background-color: #1e293b !important; }
+.dark .bg-slate-100 { background-color: #1e293b !important; }
+.dark .bg-slate-200 { background-color: #334155 !important; }
+
+/* ---- BORDERS ---- */
+.dark .border-slate-100 { border-color: #334155 !important; }
+.dark .border-slate-200 { border-color: #334155 !important; }
+.dark .border-slate-300 { border-color: #475569 !important; }
+
+/* ---- INPUTS & SELECTS ---- */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* ---- SPECIAL CASES: keep brand surfaces readable ---- */
+.dark .bg-brand-600 { background-color: #2563eb !important; }
+.dark .bg-brand-50 { background-color: #172554 !important; }
+.dark .bg-brand-100 { background-color: #1e3a8a !important; }
+.dark .text-brand-600 { color: #60a5fa !important; }
+.dark .text-brand-700 { color: #93c5fd !important; }
+
+/* Keep the CTA "white" button white — do not invert it */
+.dark .variant-white,
+.dark .bg-white.text-brand-700 {
+  background-color: #ffffff !important;
+  color: #1d4ed8 !important;
+}
+
+/* Keep Admin sidebar dark */
+.dark .bg-slate-900 { background-color: #020617 !important; }
+.dark .bg-slate-800 { background-color: #0f172a !important; }
+
+/* Keep text-white everywhere */
+.dark .text-white { color: #ffffff !important; }
+
+/* Dividers and success/danger badges */
+.dark .bg-green-100 { background-color: rgba(34, 197, 94, 0.15) !important; }
+.dark .text-green-700 { color: #4ade80 !important; }
+.dark .bg-red-100 { background-color: rgba(239, 68, 68, 0.15) !important; }
+.dark .text-red-700 { color: #f87171 !important; }
+.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.1) !important; }
+.dark .text-rose-700 { color: #fb7185 !important; }
+.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.15) !important; }
+.dark .text-amber-700 { color: #fbbf24 !important; }
+.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.1) !important; }
+.dark .text-emerald-600 { color: #34d399 !important; }
+
+/* Shadows in dark mode (reduce intensity) */
+.dark .shadow-sm { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.dark .shadow-md { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+.dark .shadow-lg { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+.dark .shadow-xl { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -58,18 +164,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Infinite Marquee Animation */
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-.marquee-container:hover .animate-marquee {
-  animation-play-state: paused;
 }
