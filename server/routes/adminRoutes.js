@@ -6,6 +6,7 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 router.use(protect, authorize('clinic_admin', 'super_admin'));
 
 router.get('/stats', c.getStats);
+router.get('/patients/:id', c.getPatientDetails);
 
 router.get('/appointments', c.listAppointments);
 router.patch('/appointments/:id/complete', c.completeAppointment);

@@ -178,9 +178,27 @@ const updateNotes = asyncHandler(async (req, res) => {
   res.json({ status: 'ok', data: appt });
 });
 
+
+// @desc  GET /api/admin/patients/:id
+const getPatientDetails = asyncHandler(async (req, res) => {
+  const patientId = req.params.id;
+  if (!require('mongoose').isValidObjectId(patientId)) throw new ApiError(404, 'Patient not found.');
+
+  const User = require('../models/User');
+  const patient = await User.findById(patientId).select('fullName email phone dateOfBirth createdAt').lean();
+  if (!patient) throw new ApiError(404, 'Patient not found.');
+
+  const appointments = await Appointment.find({ patient: patientId, ...scope(req.user) })
+    .populate('doctor', 'fullName specialty')
+    .sort({ startAt: -1 })
+    .lean();
+
+  res.json({ status: 'ok', data: { patient, appointments } });
+});
+
 module.exports = {
   getStats, listAppointments, completeAppointment, cancelAppointment,
   listDoctors, createDoctor, updateDoctor, toggleDoctor,
   listSchedules, createSchedule, deleteSchedule,
-  updateNotes,
+  updateNotes, getPatientDetails,
 };
