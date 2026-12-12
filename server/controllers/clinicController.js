@@ -18,11 +18,28 @@ const getClinics = asyncHandler(async (req, res) => {
     ];
   }
 
-  const clinics = await Clinic.find(query).sort({ rating: -1 });
-  res.json({ status: 'ok', data: clinics });
+  const clinics = await Clinic.find(query).sort({ rating: -1 }).lean();
+  
+  // Fetch all doctors for these clinics to create a preview
+  const clinicIds = clinics.map(c => c._id);
+  const doctors = await Doctor.find({ clinic: { $in: clinicIds }, isActive: true })
+    .select('fullName specialty clinic')
+    .lean();
+
+  // Attach a preview of doctors to each clinic
+  const clinicsWithDoctors = clinics.map(clinic => {
+    const clinicDoctors = doctors.filter(d => d.clinic.toString() === clinic._id.toString());
+    return {
+      ...clinic,
+      doctorCount: clinicDoctors.length,
+      doctorPreview: clinicDoctors.slice(0, 4) // Only send top 4 for the avatars
+    };
+  });
+
+  res.json({ status: 'ok', data: clinicsWithDoctors });
 });
 
-// @desc    Get single clinic with doctors
+// @desc    Get single clinic with full doctors
 // @route   GET /api/clinics/:id
 const getClinicById = asyncHandler(async (req, res) => {
   const clinic = await Clinic.findById(req.params.id);
